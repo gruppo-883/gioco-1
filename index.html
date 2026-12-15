@@ -1,0 +1,440 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smista con PLASTY, CARTY, UMMY e GLASSY</title>
+  <style>
+    :root {
+      --bg: #eef7ff;
+      --card: #ffffff;
+      --ink: #172554;
+      --muted: #475569;
+      --plasty: #facc15;
+      --plasty-dark: #a16207;
+      --carty: #38bdf8;
+      --carty-dark: #0369a1;
+      --ummy: #84cc16;
+      --ummy-dark: #3f6212;
+      --glassy: #2dd4bf;
+      --glassy-dark: #0f766e;
+      --ok: #16a34a;
+      --ko: #dc2626;
+      --border: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Trebuchet MS", "Segoe UI", Arial, sans-serif;
+      background-color: var(--bg);
+      background-image: radial-gradient(#bfdbfe 1.5px, transparent 1.5px);
+      background-size: 22px 22px;
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 18px;
+      line-height: 1.45;
+    }
+
+    .wrap {
+      max-width: 1040px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 18px;
+      box-shadow: 0 6px 0 var(--ink);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .title-group h1 {
+      font-size: 1.45rem;
+      letter-spacing: 0.2px;
+    }
+
+    .title-group p {
+      font-size: 0.9rem;
+      color: var(--muted);
+    }
+
+    .hud {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #f1f5f9;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      padding: 6px 13px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .btn-small {
+      background: #ffedd5;
+      border: 2px solid var(--ink);
+      border-radius: 12px;
+      padding: 7px 12px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      color: var(--ink);
+      box-shadow: 0 3px 0 var(--ink);
+      transition: transform 0.08s ease;
+    }
+
+    .btn-small:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 var(--ink);
+    }
+
+    .stage {
+      background: var(--card);
+      border: 3px solid var(--ink);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 8px 0 var(--ink);
+      margin-bottom: 18px;
+    }
+
+    .progress-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .progress-track {
+      flex: 1;
+      height: 16px;
+      background: #e2e8f0;
+      border: 2px solid var(--ink);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #2dd4bf, #84cc16, #facc15);
+      transition: width 0.3s ease;
+    }
+
+    .item-arena {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      padding: 12px 10px 6px;
+    }
+
+    .item-card {
+      background: #fffbeb;
+      border: 3px solid var(--ink);
+      border-radius: 22px;
+      padding: 16px 24px;
+      box-shadow: 0 6px 0 var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      max-width: 440px;
+      width: 100%;
+      cursor: grab;
+      user-select: none;
+      transition: transform 0.15s ease;
+    }
+
+    .item-card:active {
+      cursor: grabbing;
+      transform: scale(1.02) rotate(-1deg);
+    }
+
+    .item-card.dragging {
+      opacity: 0.65;
+      transform: scale(1.04) rotate(2deg);
+    }
+
+    .item-svg {
+      width: 112px;
+      height: 112px;
+    }
+
+    .item-name {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: var(--ink);
+    }
+
+    .item-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .feedback-box {
+      margin-top: 14px;
+      min-height: 58px;
+      width: 100%;
+      max-width: 680px;
+      border-radius: 16px;
+      border: 2px solid transparent;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-weight: 700;
+    }
+
+    .feedback-box.ok {
+      background: #dcfce7;
+      border-color: var(--ok);
+      color: #14532d;
+    }
+
+    .feedback-box.ko {
+      background: #fee2e2;
+      border-color: var(--ko);
+      color: #7f1d1d;
+    }
+
+    .btn-next {
+      background: var(--ink);
+      color: #ffffff;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 16px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      font-size: 0.92rem;
+    }
+
+    .btn-next:hover {
+      background: #1e3a8a;
+    }
+
+    .bins-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(150px, 1fr));
+      gap: 14px;
+      margin-top: 16px;
+    }
+
+    @media (max-width: 760px) {
+      .bins-grid {
+        grid-template-columns: repeat(2, minmax(140px, 1fr));
+      }
+    }
+
+    .bin-btn {
+      background: #ffffff;
+      border: 3px solid var(--ink);
+      border-radius: 20px;
+      padding: 14px 10px;
+      box-shadow: 0 6px 0 var(--ink);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      transition: transform 0.1s ease, background-color 0.15s ease;
+      color: var(--ink);
+    }
+
+    .bin-btn:hover:not(:disabled) {
+      transform: translateY(-3px);
+    }
+
+    .bin-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 3px 0 var(--ink);
+    }
+
+    .bin-btn.drag-over {
+      transform: scale(1.04);
+      background: #f0fdf4;
+    }
+
+    .bin-btn:disabled {
+      opacity: 0.85;
+      cursor: default;
+    }
+
+    .bin-plasty { border-bottom: 10px solid var(--plasty); }
+    .bin-carty  { border-bottom: 10px solid var(--carty); }
+    .bin-ummy   { border-bottom: 10px solid var(--ummy); }
+    .bin-glassy { border-bottom: 10px solid var(--glassy); }
+
+    .mascot-svg {
+      width: 78px;
+      height: 78px;
+    }
+
+    .bin-title {
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+    }
+
+    .bin-sub {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .summary-box {
+      text-align: center;
+      padding: 18px 12px;
+    }
+
+    .summary-score {
+      font-size: 2rem;
+      font-weight: 900;
+      margin: 8px 0;
+      color: var(--ink);
+    }
+
+    .summary-msg {
+      font-size: 1rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+    }
+
+    .review-list {
+      text-align: left;
+      max-width: 680px;
+      margin: 0 auto 20px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .review-item {
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+    }
+
+    .review-item.good {
+      border-color: #86efac;
+      background: #f0fdf4;
+    }
+
+    .review-item.bad {
+      border-color: #fca5a5;
+      background: #fef2f2;
+    }
+
+    .footer-link {
+      text-align: center;
+      margin-top: 8px;
+    }
+
+    .footer-link a {
+      color: var(--ink);
+      font-weight: 800;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header class="topbar">
+      <div class="title-group">
+        <h1>Smista con PLASTY, CARTY, UMMY e GLASSY</h1>
+        <p>12 oggetti pescati a caso a ogni partita • Trascina o clicca sul contenitore giusto</p>
+      </div>
+      <div class="hud">
+        <div class="pill" id="scorePill">Punti: 0</div>
+        <div class="pill" id="streakPill">Serie: 0</div>
+        <button class="btn-small" id="soundBtn" type="button">Suoni: ON</button>
+        <button class="btn-small" id="restartBtn" type="button">Nuova partita</button>
+      </div>
+    </header>
+
+    <main class="stage" id="gameStage">
+      <div class="progress-row">
+        <span id="counterLabel">Oggetto 1 di 12</span>
+        <div class="progress-track">
+          <div class="progress-fill" id="progressFill"></div>
+        </div>
+        <span id="pctLabel">0%</span>
+      </div>
+
+      <div id="playArea">
+        <div class="item-arena">
+          <div class="item-card" id="itemCard" draggable="true">
+            <div id="itemArt"></div>
+            <div class="item-name" id="itemName">Caricamento...</div>
+            <div class="item-hint">Trascina la carta su un personaggio oppure clicca il bottone sotto</div>
+          </div>
+
+          <div class="feedback-box" id="feedbackBox" style="visibility: hidden;">
+            <span id="feedbackText"></span>
+            <button class="btn-next" id="nextBtn" type="button">Avanti →</button>
+          </div>
+        </div>
+
+        <div class="bins-grid" id="binsGrid">
+          <button class="bin-btn bin-plasty" data-cat="PLASTY" type="button">
+            <div id="mascotPlasty"></div>
+            <span class="bin-title">PLASTY</span>
+            <span class="bin-sub">Plastica</span>
+          </button>
+
+          <button class="bin-btn bin-carty" data-cat="CARTY" type="button">
+            <div id="mascotCarty"></div>
+            <span class="bin-title">CARTY</span>
+            <span class="bin-sub">Carta e Cartone</span>
+          </button>
+
+          <button class="bin-btn bin-ummy" data-cat="UMMY" type="button">
+            <div id="mascotUmmy"></div>
+            <span class="bin-title">UMMY</span>
+            <span class="bin-sub">Umido / Organico</span>
+          </button>
+
+          <button class="bin-btn bin-glassy" data-cat="GLASSY" type="button">
+            <div id="mascotGlassy"></div>
+            <span class="bin-title">GLASSY</span>
+            <span class="bin-sub">Vetro</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="summary-box" id="summaryArea" style="display: none;">
+        <h2>Partita completata!</h2>
+        <div class="summary-score" id="finalScore">0 / 12</div>
+        <p class="summary-msg" id="finalMsg"></p>
+        <div class="review-list" id="reviewList"></div>
+        <button class="btn-next" id="playAgainBtn" type="button">Gioca ancora (12 nuovi oggetti)</button>
+      </div>
+    </main>
+
+    <div class="footer-link">
+      <a href="index.html">← Torna alla pagina principale del progetto</a>
+    </div>
+  </div>
+
+  <script>
+    const
